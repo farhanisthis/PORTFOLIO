@@ -5,7 +5,7 @@ export default function PortfolioContact({ compact = false }: { compact?: boolea
   return (
     <footer id="contact" tabIndex={-1} className={`contact${compact ? " contact-compact" : ""}`}>
       <div className="wrapper">
-        <div className="contact-row">
+        <div className="contact-row" data-scroll-reveal="">
           <div>
             <p className="eyebrow">Contact · {profile.contact.location}</p>
             <h2>Let’s work together.</h2>
@@ -16,7 +16,7 @@ export default function PortfolioContact({ compact = false }: { compact?: boolea
             <a className="button" href={publicPath("/kashish-resume.pdf")} download><Download size={16} /> Résumé PDF</a>
           </div>
         </div>
-        <div className="footer-line">
+        <div className="footer-line" data-scroll-reveal="">
           <span>© 2026 Kashish</span>
           <a href="#main-content">Back to top</a>
         </div>

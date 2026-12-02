@@ -68,7 +68,7 @@ function MotionVideo({ artwork, showProject }: { artwork: Artwork; showProject?:
   const descriptionId = useId();
 
   return (
-    <figure className="motion-card" {...artworkProportions(artwork)}>
+    <figure className="motion-card" data-scroll-reveal="" {...artworkProportions(artwork)}>
       {failed ? (
         <div className="artwork-frame video-error">
           <ArtworkImage artwork={artwork} />
@@ -107,7 +107,7 @@ function ArtworkControl({ artwork, note, onOpen, showProject, cover, priority, s
   cover?: boolean; priority?: boolean; sizes?: string; productionSize?: string;
 }) {
   return (
-    <figure className={cover ? "artwork case-cover" : "artwork"} {...artworkProportions(artwork)}>
+    <figure className={cover ? "artwork case-cover" : "artwork"} data-scroll-reveal="" {...artworkProportions(artwork)}>
       <div className="artwork-frame">
         <ArtworkImage artwork={artwork} key={artwork.src} priority={cover || priority}
           sizes={cover ? "(max-width: 760px) 92vw, 65vw" : sizes} />

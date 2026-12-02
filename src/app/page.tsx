@@ -34,14 +34,14 @@ export default function Home() {
         </section>
 
         <section id="about" tabIndex={-1} className="wrapper about-section" aria-labelledby="about-title">
-          <div>
+          <div data-scroll-reveal="">
             <h2 id="about-title">About <em id="about-me">Me</em></h2>
             <p className="about-intro">I’m a graphic designer at the start of my career. At Propacity, I adapted campaign ideas into social graphics, printed pieces, and motion for residential and commercial brands.</p>
           </div>
           <div className="about-details">
-            <div><h3>Experience</h3><p><strong>Graphic Designer Intern</strong><br />Propacity Proptech Pvt. Ltd.<br />{workPeriod}</p></div>
-            <div><h3>Education</h3><p><strong>{profile.education.degree}</strong><br />{profile.education.institution} · {profile.education.batch}</p></div>
-            <div><h3>Tools</h3><p>Photoshop, Illustrator, InDesign, After Effects, Canva, Figma, and CorelDRAW.</p></div>
+            <div data-scroll-reveal=""><h3>Experience</h3><p><strong>Graphic Designer Intern</strong><br />Propacity Proptech Pvt. Ltd.<br />{workPeriod}</p></div>
+            <div data-scroll-reveal=""><h3>Education</h3><p><strong>{profile.education.degree}</strong><br />{profile.education.institution} · {profile.education.batch}</p></div>
+            <div data-scroll-reveal=""><h3>Tools</h3><p>Photoshop, Illustrator, InDesign, After Effects, Canva, Figma, and CorelDRAW.</p></div>
           </div>
         </section>
 
@@ -49,12 +49,12 @@ export default function Home() {
 
         <section id="work" tabIndex={-1} className="work-section" aria-labelledby="work-title">
           <div className="wrapper section">
-            <div className="section-header">
+            <div className="section-header" data-scroll-reveal="">
               <div><h2 id="work-title">Creative <em>Explorations</em></h2><p>Browse by brand to see the designs and my role on each project.</p></div>
               <Link className="button" href="/archive">All {archive.length} designs</Link>
             </div>
 
-            <nav className="brand-index" aria-label="Jump to work by brand">
+            <nav className="brand-index" aria-label="Jump to work by brand" data-scroll-reveal="">
               {projects.map((project) => (
                 <a key={project.slug} href={`#work-${project.slug}`}><BrandBadge artwork={project.cover} /></a>
               ))}
@@ -66,7 +66,7 @@ export default function Home() {
                 return (
                   <article key={project.slug} id={`work-${project.slug}`} tabIndex={-1} className="project-card">
                     <ArtworkGallery items={[project.thumbnail]} viewerItems={project.gallery} name={`${project.brand} preview`} variant="project" />
-                    <div className="project-copy">
+                    <div className="project-copy" data-scroll-reveal="">
                       <p className="eyebrow">{project.kicker}</p>
                       <h3>{project.brand}</h3>
                       <p>{project.description}</p>
@@ -83,7 +83,7 @@ export default function Home() {
         </section>
 
         <section className="section wrapper" aria-labelledby="motion-title">
-          <div className="section-header">
+          <div className="section-header" data-scroll-reveal="">
             <div><h2 id="motion-title">Motion <em>work</em></h2><p>Short campaign reels for Elevate Vanya.</p></div>
             <Link className="button" href="/work/elevate-vanya#motion">Elevate Vanya case study</Link>
           </div>

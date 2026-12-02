@@ -59,18 +59,18 @@ export default async function WorkPage({ params }: PageProps) {
               </div>
             </div>
             <CaseArtwork images={project.gallery} productionSize={project.productionSize} coverNote={artworkNotes[project.cover.id]} />
-            <dl className="case-facts">
+            <dl className="case-facts" data-scroll-reveal="">
               <div><dt>My contribution</dt><dd>{project.role}</dd></div>
               <div><dt>Agency work period</dt><dd>{workPeriod}</dd></div>
             </dl>
           </section>
           <section className="case-story" aria-label="Project overview">
-            <div><h2>The brief</h2><p>{project.brief}</p></div>
-            <div><h2>Design approach</h2><p>{project.approach}</p></div>
-            <div><h2>Across formats</h2><p>{project.application}</p></div>
+            <div data-scroll-reveal=""><h2>The brief</h2><p>{project.brief}</p></div>
+            <div data-scroll-reveal=""><h2>Design approach</h2><p>{project.approach}</p></div>
+            <div data-scroll-reveal=""><h2>Across formats</h2><p>{project.application}</p></div>
           </section>
           <section id="artwork" tabIndex={-1} className="section case-gallery" aria-labelledby="artwork-title">
-            <div className="section-header">
+            <div className="section-header" data-scroll-reveal="">
               <div>
                 <h2 id="artwork-title">{project.comparison.title}</h2>
               </div>
@@ -79,7 +79,7 @@ export default async function WorkPage({ params }: PageProps) {
             <ArtworkGallery items={comparison} viewerItems={project.gallery} name={`${project.brand} design comparison`} notes={artworkNotes} variant="editorial" />
             {remaining.length > 0 && (
               <div className="case-more-artwork">
-                <h3>More campaign artwork</h3>
+                <h3 data-scroll-reveal="">More campaign artwork</h3>
                 <ArtworkGallery items={remaining} viewerItems={project.gallery} name={`${project.brand} artwork`} notes={artworkNotes}
                   variant="related" />
               </div>
@@ -87,12 +87,12 @@ export default async function WorkPage({ params }: PageProps) {
           </section>
           {project.motion.length > 0 && (
             <section id="motion" className="section" tabIndex={-1} aria-labelledby="case-motion-title">
-              <div className="section-header"><h2 id="case-motion-title">Campaign <em>reels</em></h2></div>
+              <div className="section-header" data-scroll-reveal=""><h2 id="case-motion-title">Campaign <em>reels</em></h2></div>
               <ArtworkGallery items={project.motion} name={`${project.brand} reels`} variant="motion" />
             </section>
           )}
-          <p className="project-credit">Design work shown was produced during Kashish’s internship with the Propacity creative and marketing team. Artwork may incorporate client imagery, renderings, and copy.</p>
-          <nav className="project-pagination" aria-label="More case studies">
+          <p className="project-credit" data-scroll-reveal="">Design work shown was produced during Kashish’s internship with the Propacity creative and marketing team. Artwork may incorporate client imagery, renderings, and copy.</p>
+          <nav className="project-pagination" aria-label="More case studies" data-scroll-reveal="">
             <Link href={`/work/${previous.slug}`}><span>Previous project</span><strong>{previous.brand}</strong></Link>
             <Link href={`/work/${next.slug}`}><span>Next project</span><strong>{next.brand}</strong></Link>
           </nav>
