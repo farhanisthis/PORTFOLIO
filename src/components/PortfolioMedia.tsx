@@ -2,10 +2,18 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { PortfolioLink as Link } from "@/components/PortfolioNavigation";
-import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Minus, Plus, X, ZoomIn } from "lucide-react";
+import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Minus, Plus, X } from "lucide-react";
 import { projects, publicPath, type Artwork } from "@/lib/portfolio";
 
 const previewWidths = [384, 768, 1280];
+
+function artworkProportions({ width, height }: Artwork) {
+  const ratio = width / height;
+  return {
+    style: { "--artwork-ratio": ratio } as CSSProperties,
+    "data-shape": ratio >= 2.2 ? "panorama" : ratio < .88 ? "portrait" : ratio <= 1.14 ? "square" : "landscape",
+  };
+}
 
 export function ArtworkImage({
   artwork, sizes = "(max-width: 650px) 92vw, 45vw", priority = false, detail = false,
@@ -31,7 +39,7 @@ export function ArtworkImage({
           <img
             src={path} alt={artwork.alt} width={artwork.width} height={artwork.height}
             srcSet={detail ? undefined : [...candidates, `${path} ${artwork.width}w`].join(", ")}
-            sizes={detail ? undefined : sizes} loading={priority || detail ? "eager" : "lazy"}
+            sizes={detail ? undefined : priority ? sizes : `auto, ${sizes}`} loading={priority || detail ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : undefined} decoding="async" draggable={false}
             ref={(image) => {
               if (image?.complete && image.naturalWidth > 0 && state !== "loaded") setState("loaded");
@@ -60,12 +68,13 @@ function MotionVideo({ artwork, showProject }: { artwork: Artwork; showProject?:
   const descriptionId = useId();
 
   return (
-    <figure className="motion-card">
+    <figure className="motion-card" {...artworkProportions(artwork)}>
       {failed ? (
-        <div className="video-error">
+        <div className="artwork-frame video-error">
           <ArtworkImage artwork={artwork} />
-          <p role="status">This video couldn’t load.</p>
-          <button className="button" type="button" onClick={() => setFailed(false)}>Retry video</button>
+          <div className="media-status" role="status"><span>This video couldn’t load.</span>
+            <button className="button" type="button" onClick={() => setFailed(false)}>Retry video</button>
+          </div>
         </div>
       ) : (
         <video
@@ -98,12 +107,12 @@ function ArtworkControl({ artwork, note, onOpen, showProject, cover, priority, s
   cover?: boolean; priority?: boolean; sizes?: string; productionSize?: string;
 }) {
   return (
-    <figure className={cover ? "artwork case-cover" : "artwork"} data-portrait={artwork.height > artwork.width || undefined}>
-      <div className="artwork-frame" style={cover ? { aspectRatio: artwork.width / artwork.height } : undefined}>
+    <figure className={cover ? "artwork case-cover" : "artwork"} {...artworkProportions(artwork)}>
+      <div className="artwork-frame">
         <ArtworkImage artwork={artwork} key={artwork.src} priority={cover || priority}
           sizes={cover ? "(max-width: 760px) 92vw, 65vw" : sizes} />
         <button type="button" className="artwork-open" onClick={onOpen} aria-label={`View artwork: ${artwork.title} for ${artwork.brand}`}>
-          <span><ZoomIn size={17} aria-hidden="true" /><span>View<span className="artwork-open-label"> artwork</span></span></span>
+          <span className="artwork-expand" aria-hidden="true"><Maximize2 size={16} /></span>
         </button>
       </div>
       <figcaption>
@@ -111,7 +120,7 @@ function ArtworkControl({ artwork, note, onOpen, showProject, cover, priority, s
           {showProject ? <ProjectLink artwork={artwork} /> : <BrandBadge artwork={artwork} />}
           <span>{artwork.format}</span>
         </div>
-        <strong>{artwork.title}</strong>
+        <strong className="artwork-caption-title">{artwork.title}<Maximize2 className="artwork-touch-hint" size={13} aria-hidden="true" /></strong>
         {artwork.authorship && <span>{artwork.authorship}</span>}
         {productionSize && <span>Original {productionSize} · Web preview {artwork.width} × {artwork.height} px</span>}
         {note && <p className="artwork-note">{note}</p>}
@@ -297,80 +306,41 @@ function ImageDialog({
 }
 
 export function ArtworkGallery({
-  items, name, variant = "grid", notes, showProject, viewerItems,
+  items, name, variant = "library", notes, showProject, viewerItems,
 }: {
   items: Artwork[];
   name: string;
-  variant?: "grid" | "print" | "panorama" | "strip" | "spotlight" | "project";
+  variant?: "library" | "editorial" | "related" | "motion" | "spotlight" | "project";
   notes?: Record<string, string>;
   showProject?: boolean;
   viewerItems?: Artwork[];
 }) {
   const [selected, setSelected] = useState<number | null>(null);
-  const [active, setActive] = useState(0);
-  const strip = useRef<HTMLDivElement>(null);
   const images = (viewerItems ?? items).filter((item) => !item.video);
-
-  function syncActive() {
-    const rail = strip.current;
-    if (!rail) return;
-    const left = rail.getBoundingClientRect().left;
-    const cards = Array.from(rail.children);
-    if (!cards.length) return;
-    const nearest = cards.reduce((best, card, index) =>
-      Math.abs(card.getBoundingClientRect().left - left) < Math.abs(cards[best].getBoundingClientRect().left - left)
-        ? index : best, 0);
-    setActive(nearest);
-  }
-
-  function slideTo(index: number) {
-    const rail = strip.current;
-    const child = rail?.children.item(index);
-    if (!rail || !child) return;
-    const left = child.getBoundingClientRect().left - rail.getBoundingClientRect().left + rail.scrollLeft;
-    rail.scrollTo({ left, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-  }
+  const supporting = items.slice(1);
+  const spotlightColumns = variant === "spotlight"
+    ? { gridTemplateColumns: supporting.map(({ width, height }) => `minmax(0, ${width / height}fr)`).join(" ") }
+    : undefined;
 
   return (
-    <div className="gallery" key={name}>
-      {variant === "strip" && (
-        <div className="strip-controls">
-          <p>Swipe or use the controls to browse</p>
-          <div>
-            <button type="button" className="icon-button" aria-label="Previous preview" disabled={active === 0} onClick={() => slideTo(active - 1)}><ArrowLeft size={17} /></button>
-            <button type="button" className="icon-button" aria-label="Next preview" disabled={active >= items.length - 1} onClick={() => slideTo(active + 1)}><ArrowRight size={17} /></button>
-          </div>
-        </div>
-      )}
-      <div className={`artwork-grid gallery-${variant}`}
-        ref={variant === "strip" ? strip : undefined}
-        onScroll={variant === "strip" ? syncActive : undefined}
-        aria-label={variant === "strip" ? name : undefined}
-        role={variant === "strip" ? "region" : undefined}
-      >
+    <>
+      <div className={`artwork-grid gallery-${variant}`} style={spotlightColumns} role="group" aria-label={name}>
         {items.map((artwork, index) => artwork.video ? (
           <MotionVideo key={artwork.id} artwork={artwork} showProject={showProject} />
         ) : (
           <ArtworkControl key={artwork.id} artwork={artwork} note={notes?.[artwork.id]} showProject={showProject}
             priority={variant === "spotlight" && index === 0}
-            sizes={variant === "spotlight" && index > 0 ? "(max-width: 760px) 44vw, 28vw"
-              : variant === "spotlight" || variant === "project" || variant === "strip" ? "(max-width: 760px) 92vw, 58vw"
-              : variant === "grid" ? "(max-width: 540px) 92vw, (max-width: 760px) 45vw, 30vw" : undefined}
+            sizes={variant === "spotlight" && index > 0 ? "(max-width: 760px) 46vw, 28vw"
+              : variant === "spotlight" || variant === "project" || artwork.width / artwork.height >= 2.2
+                ? "(max-width: 760px) 92vw, 60vw"
+                : "(max-width: 540px) 92vw, (max-width: 900px) 45vw, 36vw"}
             onOpen={() => setSelected(images.findIndex((image) => image.id === artwork.id))} />
         ))}
       </div>
-      {variant === "strip" && (
-        <div className="gallery-dots" role="group" aria-label="Choose artwork preview">
-          {items.map((item, index) => (
-            <button key={item.id} type="button" aria-label={item.title} aria-current={index === active ? "true" : undefined}
-              onClick={() => slideTo(index)} />
-          ))}
-        </div>
-      )}
       {selected !== null && (
         <ImageDialog items={images} selected={selected} onSelect={setSelected}
           onClose={() => setSelected(null)} dialogId={`${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-viewer`} />
       )}
-    </div>
+    </>
   );
 }

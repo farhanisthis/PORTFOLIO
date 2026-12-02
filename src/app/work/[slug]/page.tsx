@@ -76,19 +76,19 @@ export default async function WorkPage({ params }: PageProps) {
               </div>
               <Link className="text-link" href={`/archive/#project=${project.slug}`}>View in design library</Link>
             </div>
-            <ArtworkGallery items={comparison} viewerItems={project.gallery} name={`${project.brand} design comparison`} notes={artworkNotes} variant="print" />
+            <ArtworkGallery items={comparison} viewerItems={project.gallery} name={`${project.brand} design comparison`} notes={artworkNotes} variant="editorial" />
             {remaining.length > 0 && (
               <div className="case-more-artwork">
                 <h3>More campaign artwork</h3>
                 <ArtworkGallery items={remaining} viewerItems={project.gallery} name={`${project.brand} artwork`} notes={artworkNotes}
-                  variant={project.layout === "editorial" ? "grid" : "print"} />
+                  variant="related" />
               </div>
             )}
           </section>
           {project.motion.length > 0 && (
             <section id="motion" className="section" tabIndex={-1} aria-labelledby="case-motion-title">
               <div className="section-header"><h2 id="case-motion-title">Campaign <em>reels</em></h2></div>
-              <ArtworkGallery items={project.motion} name={`${project.brand} reels`} variant="print" />
+              <ArtworkGallery items={project.motion} name={`${project.brand} reels`} variant="motion" />
             </section>
           )}
           <p className="project-credit">Design work shown was produced during Kashish’s internship with the Propacity creative and marketing team. Artwork may incorporate client imagery, renderings, and copy.</p>

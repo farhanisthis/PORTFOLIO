@@ -62,10 +62,10 @@ export default function Home() {
 
             <div className="project-grid">
               {projects.map((project) => {
-                const preview = project.slug === "kreeva" ? project.cover : project.thumbnail;
                 const count = project.gallery.length + project.motion.length;
                 return (
                   <article key={project.slug} id={`work-${project.slug}`} tabIndex={-1} className="project-card">
+                    <ArtworkGallery items={[project.thumbnail]} viewerItems={project.gallery} name={`${project.brand} preview`} variant="project" />
                     <div className="project-copy">
                       <p className="eyebrow">{project.kicker}</p>
                       <h3>{project.brand}</h3>
@@ -75,7 +75,6 @@ export default function Home() {
                         <Link className="text-link" href={`/archive/#project=${project.slug}`}>All {count} designs<span className="sr-only"> for {project.brand}</span></Link>
                       </div>
                     </div>
-                    <ArtworkGallery items={[preview]} viewerItems={project.gallery} name={`${project.brand} preview`} variant="project" />
                   </article>
                 );
               })}
@@ -88,7 +87,7 @@ export default function Home() {
             <div><h2 id="motion-title">Motion <em>work</em></h2><p>Short campaign reels for Elevate Vanya.</p></div>
             <Link className="button" href="/work/elevate-vanya#motion">Elevate Vanya case study</Link>
           </div>
-          <ArtworkGallery items={elevate.motion} name="Elevate Vanya reels" variant="print" />
+          <ArtworkGallery items={elevate.motion} name="Elevate Vanya reels" variant="motion" />
         </section>
       </main>
       <PortfolioContact />
