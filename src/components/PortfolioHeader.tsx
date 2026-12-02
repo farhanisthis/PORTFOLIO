@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { publicPath } from "@/lib/portfolio";
@@ -14,6 +15,7 @@ const links = [
 ];
 
 export default function PortfolioHeader() {
+  const pathname = usePathname()?.replace(/\/$/, "");
   const dialog = useRef<HTMLDialogElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -26,13 +28,21 @@ export default function PortfolioHeader() {
     dialog.current?.close();
   }
 
+  function renderLinks(onClick?: () => void) {
+    return links.map(({ href, label }) => pathname === "" && href.startsWith("/#") ? (
+      <a key={href} href={href.slice(1)} onClick={onClick}>{label}</a>
+    ) : (
+      <Link key={href} href={href} aria-current={href === pathname ? "page" : undefined} onClick={onClick}>{label}</Link>
+    ));
+  }
+
   return (
     <header className="site-header">
       <div className="wrapper site-bar">
         <a className="skip-link" href="#main-content">Skip to content</a>
         <Link className="wordmark" href="/">Kashish<span aria-hidden="true">.</span></Link>
         <nav className="desktop-nav" aria-label="Main navigation">
-          {links.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
+          {renderLinks()}
         </nav>
         <div className="site-actions">
           <ThemeToggle />
@@ -57,9 +67,7 @@ export default function PortfolioHeader() {
             </button>
           </div>
           <nav aria-label="Mobile navigation">
-            {links.map(({ href, label }) => (
-              <Link key={href} href={href} onClick={closeMenu}>{label}</Link>
-            ))}
+            {renderLinks(closeMenu)}
             <a href={publicPath("/kashish-resume.pdf")} download onClick={closeMenu}>Download résumé</a>
           </nav>
         </div>

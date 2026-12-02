@@ -128,8 +128,25 @@ p { color: var(--muted); }
 .wordmark { font-size: 1.65rem; letter-spacing: -.04em; }
 .wordmark span, .hero-period { color: var(--accent); }
 .desktop-nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 42px); }
-.desktop-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
-.desktop-nav a:hover { color: var(--accent); }
+.desktop-nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
+.desktop-nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  scale: 0 1;
+  transform-origin: left;
+}
+.desktop-nav a:is(:hover, :focus-visible, [aria-current="page"]),
+:root:has(#work:target, [id^="work-"]:target) .desktop-nav a[href$="#work"],
+:root:has(#about:target) .desktop-nav a[href$="#about"],
+:root:has(#contact:target) .desktop-nav a[href$="#contact"] { color: var(--accent); }
+.desktop-nav a:is(:hover, :focus-visible, [aria-current="page"])::after,
+:root:has(#work:target, [id^="work-"]:target) .desktop-nav a[href$="#work"]::after,
+:root:has(#about:target) .desktop-nav a[href$="#about"]::after,
+:root:has(#contact:target) .desktop-nav a[href$="#contact"]::after { scale: 1 1; }
 .site-actions { display: flex; align-items: center; gap: 8px; }
 .theme-toggle { padding-inline: 12px; }
 .theme-toggle svg { color: var(--accent); }
@@ -178,6 +195,7 @@ dialog::backdrop { background: var(--backdrop); }
   font-size: 1.9rem;
   border-bottom: 1px solid var(--line);
 }
+.navigation-panel nav a:is(:hover, :focus-visible, [aria-current="page"]) { color: var(--accent); }
 
 .hero {
   display: grid;
@@ -581,6 +599,32 @@ figcaption .text-link { align-self: flex-start; margin-top: 3px; }
 .results-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-block: 12px 18px; }
 .empty-state { padding-block: 25px 45px; }
 .empty-state h2 { font-size: 1.75rem; margin-bottom: 14px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .desktop-nav a { transition: color .18s ease-out; }
+  .desktop-nav a::after { transition: scale .22s cubic-bezier(.22, 1, .36, 1); }
+  main { animation: page-arrive .24s ease-out; }
+  .page-heading, .case-intro { animation: heading-arrive .32s cubic-bezier(.22, 1, .36, 1); }
+  .navigation-dialog {
+    opacity: 0;
+    translate: min(60px, 15vw) 0;
+    transition: opacity .22s ease-out, translate .28s cubic-bezier(.22, 1, .36, 1),
+      display .28s allow-discrete, overlay .28s allow-discrete;
+  }
+  .navigation-dialog[open] { opacity: 1; translate: 0 0; }
+  .navigation-dialog::backdrop {
+    background-color: transparent;
+    transition: background-color .24s ease-out, display .28s allow-discrete, overlay .28s allow-discrete;
+  }
+  .navigation-dialog[open]::backdrop { background-color: var(--backdrop); }
+  @starting-style {
+    .navigation-dialog[open] { opacity: 0; translate: min(60px, 15vw) 0; }
+    .navigation-dialog[open]::backdrop { background-color: transparent; }
+  }
+  @keyframes page-arrive { from { opacity: .72; } to { opacity: 1; } }
+  @keyframes heading-arrive { from { translate: 0 8px; } to { translate: 0 0; } }
+}
 
 @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
   .hero-art { animation: reveal-art .65s ease-out both; }

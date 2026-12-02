@@ -19,10 +19,10 @@ export default function Home() {
             <p className="hero-lede">Graphic designer<span>.</span></p>
             <p className="hero-detail">I design for print, digital, and motion. Explore the work I made for client campaigns during my internship with Propacity.</p>
             <div className="action-row">
-              <Link className="button button-primary" href="#work"><Grid2X2 size={17} aria-hidden="true" /> Browse work</Link>
+              <a className="button button-primary" href="#work"><Grid2X2 size={17} aria-hidden="true" /> Browse work</a>
               <a className="button" href={publicPath("/kashish-resume.pdf")} download><Download size={17} aria-hidden="true" /> Résumé</a>
             </div>
-            <p className="hero-location">{profile.contact.location} <span aria-hidden="true">·</span> <Link href="#contact">Get in touch</Link></p>
+            <p className="hero-location">{profile.contact.location} <span aria-hidden="true">·</span> <a href="#contact">Get in touch</a></p>
           </div>
           <div className="hero-art">
             <div className="spotlight-heading">
@@ -56,7 +56,7 @@ export default function Home() {
 
             <nav className="brand-index" aria-label="Jump to work by brand">
               {projects.map((project) => (
-                <Link key={project.slug} href={`#work-${project.slug}`}><BrandBadge artwork={project.cover} /></Link>
+                <a key={project.slug} href={`#work-${project.slug}`}><BrandBadge artwork={project.cover} /></a>
               ))}
             </nav>
 
