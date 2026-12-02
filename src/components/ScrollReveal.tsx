@@ -34,7 +34,7 @@ export default function ScrollReveal() {
       const remaining = document.documentElement.scrollHeight - (window.scrollY + height) - 1;
       // Let the edge clear the footer even when the document runs out of scroll room.
       const end = Math.max(0, 1 - Math.max(0, remaining) / (height * .32));
-      const line = height * .89 + end * (height * .11 + feather);
+      const line = height * .89 + end * (height * .11 + feather + 2);
       const updates = [];
 
       for (const [layer, previous] of layers) {
