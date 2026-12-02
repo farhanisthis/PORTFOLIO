@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { Moon, Sun } from "lucide-react";
 import { themeStorageKey, type Theme } from "@/lib/theme";
 
@@ -29,14 +30,29 @@ export default function ThemeToggle() {
   const action = `Switch to ${nextTheme} mode`;
 
   function toggleTheme() {
+    const root = document.documentElement;
+    if (root.hasAttribute("data-theme-motion")) return;
     const selected = currentTheme() === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = selected;
-    setTheme(selected);
-    try {
-      localStorage.setItem(themeStorageKey, selected);
-    } catch {
-      // Theme switching still works when browser storage is unavailable.
+
+    function applyTheme() {
+      root.dataset.theme = selected;
+      setTheme(selected);
+      try {
+        localStorage.setItem(themeStorageKey, selected);
+      } catch {
+        // Theme switching still works when browser storage is unavailable.
+      }
     }
+
+    if (!document.startViewTransition || root.hasAttribute("data-route-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      applyTheme();
+      return;
+    }
+
+    root.dataset.themeMotion = "";
+    const transition = document.startViewTransition(() => flushSync(applyTheme));
+    void transition.ready.catch(() => {});
+    void transition.finished.catch(() => {}).finally(() => { delete root.dataset.themeMotion; });
   }
 
   return (

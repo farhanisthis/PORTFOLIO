@@ -25,21 +25,32 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --background: #f8f6f1;
-  --panel: #fffdf9;
-  --panel-raised: #efe9f9;
-  --paper: #221c2b;
-  --muted: #5e5569;
-  --accent: #54339c;
+  --background: #f5f7fc;
+  --panel: #fcfdff;
+  --panel-raised: #e7ecfa;
+  --paper: #171d35;
+  --muted: #4e586f;
+  --accent: #3e3aab;
   --on-accent: #fff;
-  --accent-hover: #402475;
-  --line: #c7bed0;
-  --focus: #54339c;
-  --header-bg: rgb(248 246 241 / .97);
-  --media-bg: #eae5ee;
-  --backdrop: rgb(28 23 36 / .62);
-  --work-bg: #f1edf5;
+  --accent-hover: #292581;
+  --line: #c2cbe1;
+  --focus: #423cb3;
+  --header-bg: rgb(248 250 255 / .97);
+  --media-bg: #e2e8f4;
+  --backdrop: rgb(23 31 54 / .58);
+  --work-bg: #eaf0fa;
 }
+
+:root[data-theme="light"] main:has(> .hero) {
+  background: radial-gradient(ellipse 58% 35rem at 81% 14rem, #e6edfc, transparent 100%);
+}
+:root[data-theme="light"] .hero-availability {
+  background: var(--panel-raised);
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+:root[data-theme="light"] .theme-toggle { background: var(--panel-raised); }
+:root[data-theme="light"] .theme-toggle:hover { background: var(--panel); }
 
 * { box-sizing: border-box; }
 html { background: var(--background); }
@@ -590,6 +601,12 @@ figcaption .text-link { align-self: flex-start; margin-top: 3px; }
   ::view-transition-group(portfolio-header) { animation: none; }
   ::view-transition-old(portfolio-header) { display: none; }
   ::view-transition-new(portfolio-header) { animation: none; }
+  html[data-theme-motion] * { transition: none !important; }
+  html[data-theme-motion]::view-transition-group(root) { animation-duration: .46s; }
+  html[data-theme-motion]::view-transition-old(root) { animation: theme-fade-out .46s ease-in-out both; }
+  html[data-theme-motion]::view-transition-new(root) { animation: theme-fade-in .46s ease-in-out both; }
+  @keyframes theme-fade-out { to { opacity: 0; } }
+  @keyframes theme-fade-in { from { opacity: 0; } }
 
   .project-card { transition: border-color .4s var(--motion-soft); }
   .project-card:focus-within { border-color: var(--accent); }
