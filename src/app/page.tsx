@@ -1,67 +1,97 @@
-"use client";
-
-import React, { useState, useEffect } from "react";
-import Navigation from "@/components/Navigation";
-import CinematicSequence from "@/components/chapters/CinematicSequence";
-import Chapter05Work from "@/components/chapters/Chapter05Work";
-import Chapter06Disciplines from "@/components/chapters/Chapter06Disciplines";
-import Chapter07People from "@/components/chapters/Chapter07People";
-import Chapter08Tools from "@/components/chapters/Chapter08Tools";
-import Chapter09Contact from "@/components/chapters/Chapter09Contact";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Link from "next/link";
+import { Download, Grid2X2 } from "lucide-react";
+import HeroAboutMotion from "@/components/HeroAboutMotion";
+import { ArtworkGallery, BrandBadge } from "@/components/PortfolioMedia";
+import PortfolioContact from "@/components/PortfolioContact";
+import { archive, profile, projects, publicPath, workPeriod } from "@/lib/portfolio";
 
 export default function Home() {
-  const [currentChapter, setCurrentChapter] = useState(1);
-
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    const chapters = [
-      { id: "ch-01", num: 1 },
-      { id: "ch-02", num: 2 },
-      { id: "ch-03", num: 3 },
-      { id: "ch-04", num: 4 },
-      { id: "ch-05", num: 5 },
-      { id: "ch-06", num: 6 },
-      { id: "ch-07", num: 7 },
-      { id: "ch-08", num: 8 },
-      { id: "ch-09", num: 9 },
-    ];
-
-    const triggers: ScrollTrigger[] = [];
-
-    chapters.forEach(({ id, num }) => {
-      const el = document.getElementById(id);
-      if (el) {
-        const st = ScrollTrigger.create({
-          trigger: el,
-          start: "top 50%",
-          end: "bottom 50%",
-          onEnter: () => setCurrentChapter(num),
-          onEnterBack: () => setCurrentChapter(num),
-        });
-        triggers.push(st);
-      }
-    });
-
-    return () => {
-      triggers.forEach((st) => st.kill());
-    };
-  }, []);
+  const [trevoc, kreeva, elevate] = projects;
+  const spotlights = [trevoc.cover, kreeva.thumbnail, elevate.cover];
 
   return (
-    <main className="relative min-h-screen bg-bg-base text-ink-primary selection:bg-champagne selection:text-bg-base">
-      {/* Global Minimalist Navigation */}
-      <Navigation currentChapter={currentChapter} totalChapters={9} />
+    <>
+      <main id="main-content" tabIndex={-1}>
+        <section className="wrapper hero" aria-labelledby="hero-title">
+          <div className="hero-copy">
+            <p className="hero-availability">Open to graphic design roles</p>
+            <h1 id="hero-title"><span id="hero-name">Kashish<span className="hero-period">.</span></span></h1>
+            <p className="hero-lede">Graphic designer<span>.</span></p>
+            <p className="hero-detail">I design for print, digital, and motion. Explore the work I made for client campaigns during my internship with Propacity.</p>
+            <div className="action-row">
+              <Link className="button button-primary" href="#work"><Grid2X2 size={17} aria-hidden="true" /> Browse work</Link>
+              <a className="button" href={publicPath("/kashish-resume.pdf")} download><Download size={17} aria-hidden="true" /> Résumé</a>
+            </div>
+            <p className="hero-location">{profile.contact.location} <span aria-hidden="true">·</span> <Link href="#contact">Get in touch</Link></p>
+          </div>
+          <div className="hero-art">
+            <div className="spotlight-heading">
+              <h2>Selected designs</h2>
+              <Link className="text-link" href="/archive">All designs</Link>
+            </div>
+            <ArtworkGallery items={spotlights} name="Selected designs" variant="spotlight" />
+          </div>
+        </section>
 
-      {/* Chapters 01 to 04 Continuous Cinematic Sequence */}
-      <CinematicSequence />
-      <Chapter05Work />
-      <Chapter06Disciplines />
-      <Chapter07People />
-      <Chapter08Tools />
-      <Chapter09Contact />
-    </main>
+        <section id="about" tabIndex={-1} className="wrapper about-section" aria-labelledby="about-title">
+          <div>
+            <h2 id="about-title">About <em id="about-me">Me</em></h2>
+            <p className="about-intro">I’m a graphic designer at the start of my career. At Propacity, I adapted campaign ideas into social graphics, printed pieces, and motion for residential and commercial brands.</p>
+          </div>
+          <div className="about-details">
+            <div><h3>Experience</h3><p><strong>Graphic Designer Intern</strong><br />Propacity Proptech Pvt. Ltd.<br />{workPeriod}</p></div>
+            <div><h3>Education</h3><p><strong>{profile.education.degree}</strong><br />{profile.education.institution} · {profile.education.batch}</p></div>
+            <div><h3>Tools</h3><p>Photoshop, Illustrator, InDesign, After Effects, Canva, Figma, and CorelDRAW.</p></div>
+          </div>
+        </section>
+
+        <HeroAboutMotion />
+
+        <section id="work" tabIndex={-1} className="work-section" aria-labelledby="work-title">
+          <div className="wrapper section">
+            <div className="section-header">
+              <div><h2 id="work-title">Creative <em>Explorations</em></h2><p>Browse by brand to see the designs and my role on each project.</p></div>
+              <Link className="button" href="/archive">All {archive.length} designs</Link>
+            </div>
+
+            <nav className="brand-index" aria-label="Jump to work by brand">
+              {projects.map((project) => (
+                <Link key={project.slug} href={`#work-${project.slug}`}><BrandBadge artwork={project.cover} /></Link>
+              ))}
+            </nav>
+
+            <div className="project-grid">
+              {projects.map((project) => {
+                const preview = project.slug === "kreeva" ? project.cover : project.thumbnail;
+                const count = project.gallery.length + project.motion.length;
+                return (
+                  <article key={project.slug} id={`work-${project.slug}`} tabIndex={-1} className="project-card">
+                    <div className="project-copy">
+                      <p className="eyebrow">{project.kicker}</p>
+                      <h3>{project.brand}</h3>
+                      <p>{project.description}</p>
+                      <div className="project-actions">
+                        <Link className="button button-primary" href={`/work/${project.slug}`}>Read case study<span className="sr-only"> for {project.brand}</span></Link>
+                        <Link className="text-link" href={`/archive/#project=${project.slug}`}>All {count} designs<span className="sr-only"> for {project.brand}</span></Link>
+                      </div>
+                    </div>
+                    <ArtworkGallery items={[preview]} viewerItems={project.gallery} name={`${project.brand} preview`} variant="project" />
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section className="section wrapper" aria-labelledby="motion-title">
+          <div className="section-header">
+            <div><h2 id="motion-title">Motion <em>work</em></h2><p>Short campaign reels for Elevate Vanya.</p></div>
+            <Link className="button" href="/work/elevate-vanya#motion">Elevate Vanya case study</Link>
+          </div>
+          <ArtworkGallery items={elevate.motion} name="Elevate Vanya reels" variant="print" />
+        </section>
+      </main>
+      <PortfolioContact />
+    </>
   );
 }

@@ -3,3 +3,9 @@ node_modules/
 .env.local
 dist/
 build/
+.next/
+.next-production/
+out/
+.portfolio-export/
+private-assets/
+tsconfig.tsbuildinfo
