@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import PortfolioHeader from "@/components/PortfolioHeader";
+import { PortfolioNavigation } from "@/components/PortfolioNavigation";
 import { projects, publicPath } from "@/lib/portfolio";
 import { themeInitialization } from "@/lib/theme";
 import "./globals.css";
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${fraunces.variable} ${ibmPlexSans.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeInitialization }} /></head>
-      <body><PortfolioHeader />{children}</body>
+      <body><PortfolioNavigation><PortfolioHeader />{children}</PortfolioNavigation></body>
     </html>
   );
 }

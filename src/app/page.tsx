@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PortfolioLink as Link } from "@/components/PortfolioNavigation";
 import { Download, Grid2X2 } from "lucide-react";
 import HeroAboutMotion from "@/components/HeroAboutMotion";
 import { ArtworkGallery, BrandBadge } from "@/components/PortfolioMedia";

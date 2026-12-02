@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PortfolioLink as Link } from "@/components/PortfolioNavigation";
 
 export default function NotFound() {
   return (

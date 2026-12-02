@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PortfolioLink as Link } from "@/components/PortfolioNavigation";
 import ArchiveBrowser from "@/components/ArchiveBrowser";
 import PortfolioContact from "@/components/PortfolioContact";
 import { profile, projects, publicPath } from "@/lib/portfolio";

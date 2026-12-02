@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import Link from "next/link";
+import { PortfolioLink as Link } from "@/components/PortfolioNavigation";
 import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Minus, Plus, X, ZoomIn } from "lucide-react";
 import { projects, publicPath, type Artwork } from "@/lib/portfolio";
 
@@ -190,6 +190,15 @@ function ImageDialog({
     onSelect((selected + delta + items.length) % items.length);
   }
 
+  function dismiss() {
+    const element = dialog.current;
+    if (!element || element.dataset.closing) return;
+    element.dataset.closing = "true";
+    void Promise.allSettled(element.getAnimations().map((animation) => animation.finished)).then(() => {
+      if (element.isConnected) onClose();
+    });
+  }
+
   function keyDown(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     switch (event.key) {
@@ -243,7 +252,7 @@ function ImageDialog({
   return (
     <dialog
       id={dialogId} ref={dialog} className="image-dialog" aria-labelledby={`${dialogId}-title`}
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onCancel={(event) => { event.preventDefault(); dismiss(); }}
       onKeyDown={keyDown}
     >
       <header className="viewer-header">
@@ -259,7 +268,7 @@ function ImageDialog({
               {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
             </button>
           )}
-          <button type="button" className="icon-button" aria-label="Close image viewer" onClick={onClose} autoFocus>
+          <button type="button" className="icon-button" aria-label="Close image viewer" onClick={dismiss} autoFocus>
             <X size={21} />
           </button>
         </div>
@@ -270,7 +279,7 @@ function ImageDialog({
         onDoubleClick={(event) => { if (!(event.target as HTMLElement).closest("button")) scaleTo(zoom > 1 ? 1 : 2); }}
       >
         <div className="viewer-image" style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})` }}>
-          <ArtworkImage artwork={artwork} key={artwork.src} detail />
+          <div className="viewer-art" key={artwork.src}><ArtworkImage artwork={artwork} detail /></div>
         </div>
       </div>
       <footer className="viewer-toolbar" aria-label="Image viewer controls">

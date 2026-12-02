@@ -71,14 +71,16 @@ export default function ArchiveBrowser() {
         <p role="status">{items.length} {items.length === 1 ? "design" : "designs"} {isFiltered && `of ${archive.length}`}</p>
         {isFiltered && <button type="button" className="button" onClick={clearFilters}>Clear filters</button>}
       </div>
-      {items.length ? (
-        <ArtworkGallery key={`${category}/${brand}`} items={items} name="Design library results" showProject />
-      ) : (
-        <div className="empty-state">
-          <h2>No pieces match these filters.</h2>
-          <p>Choose another brand or format to keep browsing.</p>
-        </div>
-      )}
+      <div className="filter-results" key={`${category}/${brand}`}>
+        {items.length ? (
+          <ArtworkGallery items={items} name="Design library results" showProject />
+        ) : (
+          <div className="empty-state">
+            <h2>No pieces match these filters.</h2>
+            <p>Choose another brand or format to keep browsing.</p>
+          </div>
+        )}
+      </div>
     </>
   );
 }
